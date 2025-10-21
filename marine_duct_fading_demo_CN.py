@@ -163,51 +163,7 @@ metrics["Nakagami m估计"] = m_est
 metrics_path = os.path.join(out_dir, "指标汇总_海上FTR.csv")
 metrics.to_csv(metrics_path, index=False, encoding="utf-8-sig")
 
-# ---------------------------
-# 5）自动生成 Word 报告（中文）
-# ---------------------------
-doc = Document()
-doc.add_heading("海上大气波导小尺度衰落模型（FTR）仿真报告", level=1)
 
-p = doc.add_paragraph()
-run = p.add_run("场景说明：")
-run.bold = True
-p.add_run("陆地基站与海上移动船只之间的链路，受蒸发波导影响产生增强传播。信道由两条强主径（直达径与海面反射径）以及扩散散射组成，采用 FTR（Fluctuating Two-Ray）模型描述。")
-
-doc.add_heading("模型与参数", level=2)
-doc.add_paragraph(f"载频 fc = {fc/1e9:.2f} GHz，波长 λ = {lam:.3f} m。")
-doc.add_paragraph(f"相对速度 v_rel = {v_rel:.2f} m/s ⇒ 最大多普勒 f_D = {fD:.1f} Hz。")
-doc.add_paragraph(f"采样率 fs = {fs:.1f} Hz，仿真时长 T = {T:.1f} s。")
-doc.add_paragraph(f"FTR 参数：K_total = {Ktot_dB:.1f} dB，Δ = {Delta:.2f}，m_slow = {m_slow:.2f}；SoS 正弦数 = {N_sos}。")
-
-doc.add_heading("输出内容", level=2)
-doc.add_paragraph("1）包络时间序列动画（GIF，展示 4 秒滑动窗口）。")
-doc.add_picture(anim_path, width=Inches(5.5))
-doc.add_paragraph("2）包络概率密度与累积分布图。")
-doc.add_picture(pdf_path, width=Inches(5.5))
-doc.add_picture(cdf_path, width=Inches(5.5))
-
-doc.add_paragraph("3）统计指标（在若干相对电平下的电平上穿率 LCR 与平均衰落时长 AFD；以及参数估计结果）：")
-table = doc.add_table(rows=1, cols=len(metrics.columns))
-hdr_cells = table.rows[0].cells
-for j, col in enumerate(metrics.columns):
-    hdr_cells[j].text = col
-for _, row in metrics.iterrows():
-    cells = table.add_row().cells
-    for j, col in enumerate(metrics.columns):
-        cells[j].text = f"{row[col]}"
-
-doc.add_paragraph("CSV 文件：指标 → " + os.path.basename(metrics_path) + "；时域数据 → " + os.path.basename(csv_path))
-
-doc.add_heading("说明", level=2)
-doc.add_paragraph(
-    "• FTR 能刻画两条主径的相干叠加以及主径幅度的缓慢波动，适合海上蒸发波导环境。\n"
-    "• K_total 控制主径相对扩散分量的强弱；Δ 控制两条主径的强度平衡；m_slow 控制主径慢波动的深度。\n"
-    "• LCR 反映包络上穿某一电平的速率；AFD 反映包络低于该电平时的平均持续时间。"
-)
-
-report_path = os.path.join(out_dir, "海上大气波导小尺度衰落模型报告.docx")
-doc.save(report_path)
 
 print("完成。输出文件如下：")
 print("  动画：", anim_path)
